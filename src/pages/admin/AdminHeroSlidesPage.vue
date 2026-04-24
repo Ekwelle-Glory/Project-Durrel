@@ -1,9 +1,6 @@
 <template>
   <div class="admin-layout">
-    <AdminSidebar
-      active-key="hero-slides"
-      @navigate="handleNavigate"
-    />
+    <AdminSidebar active-key="hero-slides" />
 
     <main class="admin-main">
       <header class="admin-main__header">
@@ -237,6 +234,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { mdiPlus, mdiPencil, mdiDelete, mdiImageOutline, mdiContentSave } from '@mdi/js'
+import BaseIcon from '../../components/BaseIcon.vue'
+import AdminSidebar from '../../features/admins/components/AdminSidebar.vue'
 
 import {
   createHeroSlide,
@@ -250,14 +249,6 @@ import type {
   HeroSlide,
   UpdateHeroSlidePayload,
 } from '../../features/admins/hero-slides/types'
-
-// ---------------------------------------------------------------------------
-// Navigation — brancher sur router.push({ name: key }) ou un état global
-// ---------------------------------------------------------------------------
-function handleNavigate(key: AdminNavKey) {
-  console.log('navigate to:', key)
-  // router.push({ name: key })
-}
 
 // ---------------------------------------------------------------------------
 // Types

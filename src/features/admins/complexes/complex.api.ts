@@ -1,91 +1,61 @@
-export interface Complex {
-  id: number
-  name: string
-  slug: string
-  description?: string | null
-  address?: string | null
-  cityId: number
-  city?: City
-  isFeatured: boolean
-  isActive: boolean
-  sortOrder: number
-  images?: ComplexImage[]
-  amenities?: ComplexAmenity[]
-  residences?: ResidenceLite[]
-  createdAt: string
-  updatedAt: string
+import { apiFetch } from '../../../api'
+import type {
+  Complex,
+  CreateComplexPayload,
+  UpdateComplexPayload,
+} from './complex.types'
+
+const API_BASE_URL = import.meta.env.VITE_API_URL
+
+export async function getAdminComplexes(): Promise<Complex[]> {
+  return apiFetch<Complex[]>('/complexes')
 }
 
-export interface City {
-  id: number
-  name: string
-  countryId: number
+export async function getAdminComplex(id: number): Promise<Complex> {
+  return apiFetch<Complex>(`/complexes/${id}`)
 }
 
-export interface Amenity {
-  id: number
-  name: string
-  slug: string
-  icon?: string | null
-  description?: string | null
-  isFeatured: boolean
-  isActive: boolean
-  sortOrder: number
+export async function createComplex(
+  payload: CreateComplexPayload,
+): Promise<Complex> {
+  return apiFetch<Complex>('/complexes', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
 }
 
-export interface ComplexAmenity {
-  id: number
-  complexId: number
-  amenityId: number
-  amenity: Amenity
+export async function updateComplex(
+  id: number,
+  payload: UpdateComplexPayload,
+): Promise<Complex> {
+  return apiFetch<Complex>(`/complexes/${id}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  })
 }
 
-export interface ComplexImage {
-  id?: number
-  complexId?: number
-  imagePath: string
-  isMain: boolean
-  isActive: boolean
-  sortOrder: number
-  createdAt?: string
-  updatedAt?: string
+export async function deleteComplex(id: number): Promise<Complex> {
+  return apiFetch<Complex>(`/complexes/${id}`, {
+    method: 'DELETE',
+  })
 }
 
-export interface ResidenceLite {
-  id: number
-  name: string
-  slug: string
-}
+export async function uploadComplexImage(file: File): Promise<{
+  path: string
+  publicUrl: string
+}> {
+  const formData = new FormData()
+  formData.append('file', file)
 
-export interface CreateComplexPayload {
-  name: string
-  slug: string
-  description?: string | null
-  address?: string | null
-  cityId: number
-  isFeatured?: boolean
-  isActive?: boolean
-  sortOrder?: number
-  amenityIds?: number[]
-  images?: CreateComplexImagePayload[]
-}
+  const response = await fetch(`${API_BASE_URL}/uploads/complex`, {
+    method: 'POST',
+    body: formData,
+  })
 
-export interface UpdateComplexPayload {
-  name?: string
-  slug?: string
-  description?: string | null
-  address?: string | null
-  cityId?: number
-  isFeatured?: boolean
-  isActive?: boolean
-  sortOrder?: number
-  amenityIds?: number[]
-  images?: CreateComplexImagePayload[]
-}
+  if (!response.ok) {
+    const errorText = await response.text()
+    throw new Error(`Erreur upload image complexe: ${errorText}`)
+  }
 
-export interface CreateComplexImagePayload {
-  imagePath: string
-  isMain?: boolean
-  isActive?: boolean
-  sortOrder?: number
+  return response.json()
 }

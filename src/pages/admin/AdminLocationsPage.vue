@@ -4,7 +4,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 
 import { updateCity, createCity, deleteCity } from '../../features/admins/cities/city.api'
 import { getAdminCountries, updateCountry, createCountry, deleteCountry } from '../../features/admins/countries/country.api'
-import type { City } from '../../features/admins/complexes/complex.api'
+import type { City } from '../../features/admins/cities/city.types'
 import type { Country } from '../../features/admins/countries/country.types'
 
 const countries = ref<Country[]>([])
