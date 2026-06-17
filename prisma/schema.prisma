@@ -1,0 +1,262 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Country {
+  id     Int    @id @default(autoincrement())
+  name   String
+  code   String @unique
+  cities City[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model City {
+  id        Int       @id @default(autoincrement())
+  name      String
+  slug      String
+  countryId Int
+  country   Country   @relation(fields: [countryId], references: [id], onDelete: Cascade)
+  complexes Complex[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([countryId, name])
+  @@unique([countryId, slug])
+}
+
+model Complex {
+  id          Int     @id @default(autoincrement())
+  name        String
+  slug        String  @unique
+  description String?
+  address     String?
+  coverImage  String?
+  isFeatured  Boolean @default(false)
+  isActive    Boolean @default(true)
+  sortOrder   Int     @default(0)
+
+  cityId Int
+  city   City @relation(fields: [cityId], references: [id], onDelete: Cascade)
+
+  images     ComplexImage[]
+  residences Residence[]
+  amenities  ComplexAmenity[]
+  inquiries  Inquiry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ComplexImage {
+  id        Int     @id @default(autoincrement())
+  complexId Int
+  imagePath String
+  isMain    Boolean @default(false)
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  complex Complex @relation(fields: [complexId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Residence {
+  id          Int             @id @default(autoincrement())
+  complexId   Int
+  title       String
+  slug        String          @unique
+  type        ResidenceType
+  description String?
+  price       Decimal?        @db.Decimal(12, 2)
+  currency    String          @default("MAD")
+  coverImage  String?
+  isFeatured  Boolean         @default(false)
+  isActive    Boolean         @default(true)
+  sortOrder   Int             @default(0)
+  status      ResidenceStatus @default(PUBLISHED)
+
+  complex       Complex                 @relation(fields: [complexId], references: [id], onDelete: Cascade)
+  images        ResidenceImage[]
+  featureValues ResidenceFeatureValue[]
+  amenities     ResidenceAmenity[]
+  inquiries     Inquiry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ResidenceImage {
+  id          Int     @id @default(autoincrement())
+  residenceId Int
+  imagePath   String
+  isMain      Boolean @default(false)
+  isActive    Boolean @default(true)
+  sortOrder   Int     @default(0)
+
+  residence Residence @relation(fields: [residenceId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Amenity {
+  id          Int             @id @default(autoincrement())
+  name        String
+  slug        String          @unique
+  category    AmenityCategory
+  description String?
+  imagePath   String?
+  icon        String?
+  isFeatured  Boolean         @default(false)
+  isActive    Boolean         @default(true)
+  sortOrder   Int             @default(0)
+
+  complexes  ComplexAmenity[]
+  residences ResidenceAmenity[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ComplexAmenity {
+  complexId Int
+  amenityId Int
+
+  complex Complex @relation(fields: [complexId], references: [id], onDelete: Cascade)
+  amenity Amenity @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@id([complexId, amenityId])
+}
+
+model ResidenceAmenity {
+  residenceId Int
+  amenityId   Int
+
+  residence Residence @relation(fields: [residenceId], references: [id], onDelete: Cascade)
+  amenity   Amenity   @relation(fields: [amenityId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@id([residenceId, amenityId])
+}
+
+model Feature {
+  id        Int         @id @default(autoincrement())
+  name      String
+  slug      String      @unique
+  type      FeatureType
+  unit      String?
+  isActive  Boolean     @default(true)
+  sortOrder Int         @default(0)
+
+  values ResidenceFeatureValue[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ResidenceFeatureValue {
+  id          Int    @id @default(autoincrement())
+  residenceId Int
+  featureId   Int
+  value       String
+
+  residence Residence @relation(fields: [residenceId], references: [id], onDelete: Cascade)
+  feature   Feature   @relation(fields: [featureId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([residenceId, featureId])
+}
+
+model HeroSlide {
+  id        Int     @id @default(autoincrement())
+  title     String
+  subtitle  String?
+  imagePath String
+  ctaLabel  String?
+  ctaLink   String?
+  isActive  Boolean @default(true)
+  sortOrder Int     @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Inquiry {
+  id          Int  @id @default(autoincrement())
+  complexId   Int?
+  residenceId Int?
+
+  inquiryType InquiryType   @default(INFORMATION)
+  status      InquiryStatus @default(NEW)
+
+  fullName String
+  email    String
+  phone    String
+  message  String
+  notes    String?
+
+  complex   Complex?   @relation(fields: [complexId], references: [id], onDelete: SetNull)
+  residence Residence? @relation(fields: [residenceId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum ResidenceType {
+  STUDIO
+  APARTMENT
+  PENTHOUSE
+  VILLA
+  HOUSE
+  DUPLEX
+}
+
+enum ResidenceStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum FeatureType {
+  NUMBER
+  BOOLEAN
+  TEXT
+}
+
+enum AmenityCategory {
+  WELLNESS
+  LEISURE
+  POOL
+  SPORT
+  FAMILY
+  DINING
+  BUSINESS
+  SECURITY
+}
+
+enum InquiryType {
+  INFORMATION
+  VISIT
+  RESERVATION
+  PARTNERSHIP
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CLOSED
+}
