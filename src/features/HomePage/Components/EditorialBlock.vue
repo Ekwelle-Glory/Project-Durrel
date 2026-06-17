@@ -47,13 +47,8 @@
                             <!-- Cercle avatar avec anneau doré -->
                             <div class="member-card__avatar-wrap">
                                 <div class="member-card__avatar-ring" />
-                                <!--
-                  Remplacer src par le chemin de la photo réelle.
-                  Un placeholder SVG inline est utilisé en attendant.
-                -->
                                 <img v-if="member.photo" :src="member.photo" :alt="member.name"
                                     class="member-card__avatar" />
-                                <!-- Placeholder si pas de photo -->
                                 <div v-else class="member-card__avatar-placeholder">
                                     {{ member.name.charAt(0) }}
                                 </div>
@@ -68,10 +63,6 @@
                             <!-- Bio courte -->
                             <p class="member-card__bio">{{ member.bio }}</p>
 
-                            <!--
-                Citation — couleur définie par member.quoteColor.
-                Changer la valeur hex directement dans TEAM_MEMBERS.
-              -->
                             <blockquote class="member-card__quote" :style="{ '--q-color': member.quoteColor }">
                                 <span class="member-card__qmark" aria-hidden="true">"</span>
                                 {{ member.quote }}
@@ -87,11 +78,6 @@
             </div>
         </div>
 
-        <!-- ══════════════════════════════════════════════
-         FONDU DE SORTIE
-         Transition progressive du fond tabac vers
-         le blanc de page — jamais d'arrêt net.
-    ══════════════════════════════════════════════ -->
         <div class="editorial__fade-out" aria-hidden="true" />
 
     </section>
@@ -100,23 +86,17 @@
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from 'vue'
-
-// ════════════════════════════════════════════════════════════════
-//  DONNÉES STATIQUES
-//  ► Modifier directement ici pour changer le contenu.
-//  ► member.photo : chemin relatif ou URL absolue vers la photo.
-//    Laisser '' ou null pour afficher l'initiale à la place.
-// ════════════════════════════════════════════════════════════════
+import devrimPhoto from '../../../assets/photo-devrim.png'
+import nazyPhoto from '../../../assets/nazy.png'
 
 const EDITORIAL = {
     eyebrow: 'Notre Vision',
     title: 'Un art de vivre pensé dans ses moindres détails',
     description: `Nous avons repensé la notion même de résidence.
-    Être locataire ou employé au sein de notre complexe, c'est accéder à un
-    écosystème complet : espaces de coworking, restauration gastronomique, spa,
-    concierge disponible 24h/24 et bien plus encore. Un lifestyle sans compromis,
-    conçu pour ceux qui refusent de choisir entre confort et excellence.`,
-    signature: 'L\'excellence comme standard, le détail comme signature.',
+    Être proprietaire ou locataire au sein d'un de nos complexes, c'est accéder à un
+    écosystème complet et sécurisé 24h/24 et 7j/7. Un lifestyle
+    conçu et pensé pour ceux qui refusent de choisir entre confort et excellence.`,
+    signature: 'L\'excellence comme standard, le détail et le respect des délais comme signature et la sécurité comme garantie',
 }
 
 const TEAM_MEMBERS = [
@@ -124,25 +104,21 @@ const TEAM_MEMBERS = [
         id: 1,
         name: 'Devrim Yavuzak',
         position: 'Fondateur & Manager',
-        photo: '',
+        photo: devrimPhoto,
         bio: 'Architecte de formation, Awa a façonné des projets résidentiels haut de gamme à travers trois continents avant de créer Élara.',
         quote: 'Le luxe véritable n\'impose rien, il s\'adapte à chaque vie.',
         quoteColor: '#C9A96E',
     },
     {
         id: 2,
-        name: 'Devrim Caesar',
-        position: 'Co-Fondateur & COO',
-        photo: '',
+        name: 'Mathias NDJIOH',
+        position: 'Cofondateur & Chargé de la communication',
+        photo: nazyPhoto,
         bio: 'Entrepreneur série A, Khalil a structuré l\'opérationnel de complexes multi-services au Maghreb et en Europe du Sud.',
         quote: 'Chaque commodité pensée est une liberté offerte.',
         quoteColor: '#A8C4B8',
     },
 ]
-
-// ════════════════════════════════════════════════════════════════
-//  INTERSECTION OBSERVER — curtain reveal au scroll
-// ════════════════════════════════════════════════════════════════
 
 const sectionRef = ref<HTMLElement | null>(null)
 const isVisible = ref(false)
@@ -168,9 +144,6 @@ onUnmounted(() => observer?.disconnect())
 <style scoped>
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Outfit:wght@300;400;500;600&display=swap');
 
-/* ════════════════════════════════════════════════════════
-   SECTION + VARIABLES LOCALES
-════════════════════════════════════════════════════════ */
 .editorial {
     --gold: #c9a96e;
     --gold-strong: #b88e4a;
@@ -196,7 +169,7 @@ onUnmounted(() => observer?.disconnect())
         radial-gradient(circle at 84% 16%, rgba(201, 169, 110, 0.025), transparent 28%),
         linear-gradient(180deg, #221a14 0%, #271d16 48%, #221a14 100%);
     border-top: 1px solid rgba(201, 169, 110, 0.14);
-    overflow: hidden;
+    overflow: visible;
     padding: 110px 0 0;
 
     clip-path: inset(6% 0 0 0);
@@ -211,18 +184,6 @@ onUnmounted(() => observer?.disconnect())
     opacity: 1;
 }
 
-/* ── Grain ───────────────────────────────────────────── */
-/* .editorial__grain {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    opacity: 0.03;
-    pointer-events: none;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 220px;
-} */
-
-/* ── Motif discret ───────────────────────────────────── */
 .editorial__pattern {
     position: absolute;
     inset: 0;
@@ -236,9 +197,6 @@ onUnmounted(() => observer?.disconnect())
             transparent 32px);
 }
 
-/* ════════════════════════════════════════════════════════
-   BODY
-════════════════════════════════════════════════════════ */
 .editorial__body {
     position: relative;
     z-index: 1;
@@ -251,9 +209,6 @@ onUnmounted(() => observer?.disconnect())
     align-items: center;
 }
 
-/* ════════════════════════════════════════════════════════
-   COLONNE GAUCHE
-════════════════════════════════════════════════════════ */
 .editorial__left {
     display: flex;
     gap: 26px;
@@ -389,9 +344,6 @@ onUnmounted(() => observer?.disconnect())
     letter-spacing: 0.015em;
 }
 
-/* ════════════════════════════════════════════════════════
-   COLONNE DROITE
-════════════════════════════════════════════════════════ */
 .editorial__right {
     opacity: 0;
     transform: translateX(36px);
@@ -460,16 +412,13 @@ onUnmounted(() => observer?.disconnect())
     pointer-events: none;
 }
 
-/* ════════════════════════════════════════════════════════
-   MEMBER CARD
-════════════════════════════════════════════════════════ */
 .member-card {
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
     gap: 10px;
-    padding: 26px 16px 22px;
+    padding: 30px 18px 26px;
     background: var(--card-bg);
     border: 1px solid rgba(201, 169, 110, 0.10);
     transition:
@@ -518,18 +467,32 @@ onUnmounted(() => observer?.disconnect())
     transform: scale(1.08);
 }
 
+.member-card__avatar-wrap {
+    position: relative;
+    width: 132px;
+    height: 132px;
+    margin-bottom: 12px;
+}
+
+.member-card__avatar-ring {
+    position: absolute;
+    inset: -7px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(201, 169, 110, 0.5);
+}
+
 .member-card__avatar,
 .member-card__avatar-placeholder {
-    width: 84px;
-    height: 84px;
+    width: 132px;
+    height: 132px;
     border-radius: 50%;
 }
 
 .member-card__avatar {
     object-fit: cover;
+    object-position: center top;
     display: block;
-    filter: sepia(0.04) contrast(1.02);
-    transition: filter 0.4s ease;
+    filter: none;
 }
 
 .member-card:hover .member-card__avatar {
@@ -604,45 +567,19 @@ onUnmounted(() => observer?.disconnect())
     margin-left: 0.04em;
 }
 
-/* ════════════════════════════════════════════════════════
-   FADE OUT — beaucoup plus doux et atmosphérique
-════════════════════════════════════════════════════════ */
 .editorial__fade-out {
     position: relative;
-    z-index: 2;
+    z-index: 5;
     width: 100%;
-    height: 210px;
-    margin-top: -44px;
+    height: 200px;
+    margin-top: -80px;
     pointer-events: none;
-    background:
-        linear-gradient(to bottom,
+    background: linear-gradient(to bottom,
             rgba(34, 26, 20, 0) 0%,
-            rgba(34, 26, 20, 0.10) 16%,
-            rgba(34, 26, 20, 0.22) 32%,
-            rgba(34, 26, 20, 0.36) 50%,
-            rgba(244, 237, 226, 0.42) 78%,
-            rgba(244, 237, 226, 0.92) 100%);
-    filter: blur(12px);
-    transform: scaleY(1.08);
-    transform-origin: center top;
+            rgba(34, 26, 20, 0.55) 35%,
+            #f5f0e8 100%);
 }
 
-.editorial__fade-out::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-        radial-gradient(ellipse at center,
-            rgba(255, 255, 255, 0.14) 0%,
-            rgba(255, 255, 255, 0.06) 34%,
-            rgba(255, 255, 255, 0) 74%);
-    filter: blur(26px);
-    opacity: 0.85;
-}
-
-/* ════════════════════════════════════════════════════════
-   RESPONSIVE
-════════════════════════════════════════════════════════ */
 @media (max-width: 1024px) {
     .editorial__body {
         grid-template-columns: 1fr;

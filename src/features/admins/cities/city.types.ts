@@ -1,6 +1,7 @@
 export interface City {
   id: number
   name: string
+  slug: string
   countryId: number
   country?: Country
   complexes?: ComplexLite[]
@@ -22,10 +23,12 @@ export interface ComplexLite {
 
 export interface CreateCityPayload {
   name: string
+  slug: string
   countryId: number
 }
 
 export interface UpdateCityPayload {
   name?: string
+  slug?: string
   countryId?: number
 }

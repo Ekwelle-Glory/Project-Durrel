@@ -1,22 +1,6 @@
 <template>
-  <!--
-    InquiryPage.vue — "Faire une demande"
-    ════════════════════════════════════════════════════════════════
-    Layout 2 colonnes :
-    ┌─────────────────────┬──────────────────────────────────────┐
-    │  Panneau gauche     │  Formulaire                          │
-    │  (image + accroche) │  Nom · Email · Téléphone             │
-    │                     │  Type de demande                     │
-    │                     │  Complexe (opt) + Résidence (opt)    │
-    │                     │  Message · Notes                     │
-    │                     │  [Envoyer la demande]                │
-    └─────────────────────┴──────────────────────────────────────┘
-    États : idle → submitting → success | error
-    ════════════════════════════════════════════════════════════════
-  -->
   <div class="iq">
 
-    <!-- ══ HERO MINIMAL ═══════════════════════════════════════════ -->
     <section class="iq__hero">
       <div class="iq__hero-bg" />
       <div class="iq__hero-overlay" />
@@ -32,10 +16,8 @@
       </div>
     </section>
 
-    <!-- ══ CORPS PRINCIPAL ════════════════════════════════════════ -->
     <div class="iq__body" ref="bodyRef">
 
-      <!-- ── PANNEAU GAUCHE ───────────────────────────────────── -->
       <aside class="iq__aside" ref="asideRef">
 
         <div class="iq__aside-inner">
@@ -49,7 +31,6 @@
             est disponible pour vous accompagner à chaque étape.
           </p>
 
-          <!-- Infos de contact rapide -->
           <div class="iq__contacts">
             <div class="iq__contact-item" v-for="c in CONTACT_INFO" :key="c.label">
               <div class="iq__contact-icon">
@@ -274,9 +255,9 @@
 
 
 <script setup lang="ts">
-import { reactive, ref, onMounted, watch } from 'vue'
+import { reactive, ref, onMounted } from 'vue'
 import { createInquiry, getComplexOptions, getResidenceOptions } from '../features/inquiry/api'
-import type { ComplexOption, CreateInquiryDto, InquiryType, ResidenceOption } from '../features/inquiry/types'
+import type { ComplexOption, CreateInquiryDto, ResidenceOption } from '../features/inquiry/types'
 
 // ─── État du formulaire ────────────────────────────────────────────────────────
 type FormState = 'idle' | 'submitting' | 'success' | 'error'
@@ -404,53 +385,193 @@ onMounted(async () => {
 
 <!-- Composants SVG & données statiques dans un second script -->
 <script lang="ts">
+import { h } from 'vue'
 // ── Icônes inline ──────────────────────────────────────────────────────────────
 const IconInfo = {
-  template: `<svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-    <circle cx="9" cy="9" r="8" stroke="currentColor" stroke-width="1.3"/>
-    <line x1="9" y1="8" x2="9" y2="13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
-    <circle cx="9" cy="5.5" r="0.9" fill="currentColor"/>
-  </svg>`
+  render() {
+    return h('svg', {
+      width: '18',
+      height: '18',
+      viewBox: '0 0 18 18',
+      fill: 'none',
+    }, [
+      h('circle', {
+        cx: '9',
+        cy: '9',
+        r: '8',
+        stroke: 'currentColor',
+        'stroke-width': '1.3',
+      }),
+      h('line', {
+        x1: '9',
+        y1: '8',
+        x2: '9',
+        y2: '13',
+        stroke: 'currentColor',
+        'stroke-width': '1.5',
+        'stroke-linecap': 'round',
+      }),
+      h('circle', {
+        cx: '9',
+        cy: '5.5',
+        r: '0.9',
+        fill: 'currentColor',
+      }),
+    ])
+  }
 }
 const IconVisit = {
-  template: `<svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-    <rect x="2" y="4" width="14" height="12" rx="1" stroke="currentColor" stroke-width="1.3"/>
-    <line x1="6" y1="2" x2="6" y2="6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-    <line x1="12" y1="2" x2="12" y2="6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-    <line x1="2" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="1.3"/>
-  </svg>`
+  render() {
+    return h('svg', {
+      width: '18',
+      height: '18',
+      viewBox: '0 0 18 18',
+      fill: 'none',
+    }, [
+      h('rect', {
+        x: '2',
+        y: '4',
+        width: '14',
+        height: '12',
+        rx: '1',
+        stroke: 'currentColor',
+        'stroke-width': '1.3',
+      }),
+      h('line', {
+        x1: '6',
+        y1: '2',
+        x2: '6',
+        y2: '6',
+        stroke: 'currentColor',
+        'stroke-width': '1.3',
+        'stroke-linecap': 'round',
+      }),
+      h('line', {
+        x1: '12',
+        y1: '2',
+        x2: '12',
+        y2: '6',
+        stroke: 'currentColor',
+        'stroke-width': '1.3',
+        'stroke-linecap': 'round',
+      }),
+      h('line', {
+        x1: '2',
+        y1: '8',
+        x2: '16',
+        y2: '8',
+        stroke: 'currentColor',
+        'stroke-width': '1.3',
+      }),
+    ])
+  }
 }
 const IconReservation = {
-  template: `<svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-    <path d="M9 2l1.8 3.6L15 6.3l-3 2.9.7 4.1L9 11.3l-3.7 2 .7-4.1L3 6.3l4.2-.7L9 2z"
-          stroke="currentColor" stroke-width="1.3" fill="none" stroke-linejoin="round"/>
-  </svg>`
+  render() {
+    return h('svg', {
+      width: '18',
+      height: '18',
+      viewBox: '0 0 18 18',
+      fill: 'none',
+    }, [
+      h('path', {
+        d: 'M9 2l1.8 3.6L15 6.3l-3 2.9.7 4.1L9 11.3l-3.7 2 .7-4.1L3 6.3l4.2-.7L9 2z',
+        stroke: 'currentColor',
+        'stroke-width': '1.3',
+        fill: 'none',
+        'stroke-linejoin': 'round',
+      }),
+    ])
+  }
 }
 const IconPartnership = {
-  template: `<svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-    <path d="M2 9c0-1.1.9-2 2-2h10a2 2 0 012 2v5a2 2 0 01-2 2H4a2 2 0 01-2-2V9z"
-          stroke="currentColor" stroke-width="1.3"/>
-    <path d="M6 7V5a3 3 0 016 0v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-  </svg>`
+  render() {
+    return h('svg', {
+      width: '18',
+      height: '18',
+      viewBox: '0 0 18 18',
+      fill: 'none',
+    }, [
+      h('path', {
+        d: 'M2 9c0-1.1.9-2 2-2h10a2 2 0 012 2v5a2 2 0 01-2 2H4a2 2 0 01-2-2V9z',
+        stroke: 'currentColor',
+        'stroke-width': '1.3',
+      }),
+      h('path', {
+        d: 'M6 7V5a3 3 0 016 0v2',
+        stroke: 'currentColor',
+        'stroke-width': '1.3',
+        'stroke-linecap': 'round',
+      }),
+    ])
+  }
 }
 const IconPhone = {
-  template: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-    <path d="M13 10.33l-2.5-1.08a1 1 0 00-1.17.29l-1.1 1.34A10.06 10.06 0 013.11 5.77l1.34-1.1A1 1 0 004.74 3.5L3.67 1C3.46.5 2.91.23 2.4.38L.9.8A1 1 0 000 1.78C0 8.56 5.44 14 12.22 14a1 1 0 00.98-.9l.42-1.5A1 1 0 0013 10.33z"
-          fill="currentColor" opacity=".8"/>
-  </svg>`
+  render() {
+    return h('svg', {
+      width: '14',
+      height: '14',
+      viewBox: '0 0 14 14',
+      fill: 'none',
+    }, [
+      h('path', {
+        d: 'M13 10.33l-2.5-1.08a1 1 0 00-1.17.29l-1.1 1.34A10.06 10.06 0 013.11 5.77l1.34-1.1A1 1 0 004.74 3.5L3.67 1C3.46.5 2.91.23 2.4.38L.9.8A1 1 0 000 1.78C0 8.56 5.44 14 12.22 14a1 1 0 00.98-.9l.42-1.5A1 1 0 0013 10.33z',
+        fill: 'currentColor',
+        opacity: '.8',
+      }),
+    ])
+  }
 }
 const IconMail = {
-  template: `<svg width="14" height="11" viewBox="0 0 14 11" fill="none">
-    <rect x="1" y="1" width="12" height="9" rx="1" stroke="currentColor" stroke-width="1.2"/>
-    <polyline points="1,1 7,6.5 13,1" stroke="currentColor" stroke-width="1.2" fill="none"/>
-  </svg>`
+  render() {
+    return h('svg', {
+      width: '14',
+      height: '11',
+      viewBox: '0 0 14 11',
+      fill: 'none',
+    }, [
+      h('rect', {
+        x: '1',
+        y: '1',
+        width: '12',
+        height: '9',
+        rx: '1',
+        stroke: 'currentColor',
+        'stroke-width': '1.2',
+      }),
+      h('polyline', {
+        points: '1,1 7,6.5 13,1',
+        stroke: 'currentColor',
+        'stroke-width': '1.2',
+        fill: 'none',
+      }),
+    ])
+  }
 }
 const IconPin = {
-  template: `<svg width="12" height="15" viewBox="0 0 12 15" fill="none">
-    <path d="M6 0C2.69 0 0 2.69 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.31-2.69-6-6-6z"
-          stroke="currentColor" stroke-width="1.2" fill="none"/>
-    <circle cx="6" cy="6" r="1.8" stroke="currentColor" stroke-width="1.2" fill="none"/>
-  </svg>`
+  render() {
+    return h('svg', {
+      width: '12',
+      height: '15',
+      viewBox: '0 0 12 15',
+      fill: 'none',
+    }, [
+      h('path', {
+        d: 'M6 0C2.69 0 0 2.69 0 6c0 4.5 6 9 6 9s6-4.5 6-9c0-3.31-2.69-6-6-6z',
+        stroke: 'currentColor',
+        'stroke-width': '1.2',
+        fill: 'none',
+      }),
+      h('circle', {
+        cx: '6',
+        cy: '6',
+        r: '1.8',
+        stroke: 'currentColor',
+        'stroke-width': '1.2',
+        fill: 'none',
+      }),
+    ])
+  }
 }
 
 // ── Données statiques ──────────────────────────────────────────────────────────

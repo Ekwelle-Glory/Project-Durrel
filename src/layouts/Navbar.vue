@@ -6,37 +6,9 @@
             </div>
         </a>
 
-        <!-- <div class="navbar__search">
-      <button
-        class="navbar__search-toggle"
-        @click="toggleSearch"
-        aria-label="Rechercher"
-      >
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-          <circle cx="6.5" cy="6.5" r="5" stroke="currentColor" stroke-width="1.3"/>
-          <line x1="10.5" y1="10.5" x2="14.5" y2="14.5"
-                stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
-        </svg>
-      </button>
-
-      <Transition name="search-slide">
-        <div v-if="searchOpen" class="navbar__search-field">
-          <input
-            ref="searchInputRef"
-            v-model="searchQuery"
-            class="navbar__search-input"
-            type="text"
-            placeholder="Résidences, commodités…"
-            @keydown.escape="closeSearch"
-            @keydown.enter="submitSearch"
-          />
-          <button class="navbar__search-close" @click="closeSearch" aria-label="Fermer">✕</button>
-        </div>
-      </Transition>
-    </div> -->
         <ul class="navbar__links">
-            <li><a href="#residences" class="navbar__link">Résidences</a></li>
-            <li><a href="#commodites" class="navbar__link">Commodités</a></li>
+            <li><a href="/residences" class="navbar__link">Résidences</a></li>
+            <li><a href="/amenities" class="navbar__link">Commodités</a></li>
             <li class="navbar__cta-item">
                 <a href="/contact" class="navbar__link navbar__link--cta">
                     Faire une demande
@@ -60,8 +32,8 @@
                     <input type="text" placeholder="Rechercher…" class="navbar__drawer-search-input" />
                 </div>
                 <a href="/residences" class="navbar__drawer-link" @click="mobileOpen = false">Résidences</a>
-                <a href="#commodites" class="navbar__drawer-link" @click="mobileOpen = false">Commodités</a>
-                <a href="#contact" class="navbar__drawer-link navbar__drawer-link--cta" @click="mobileOpen = false">
+                <a href="/amenities" class="navbar__drawer-link" @click="mobileOpen = false">Commodités</a>
+                <a href="/contact" class="navbar__drawer-link navbar__drawer-link--cta" @click="mobileOpen = false">
                     Faire une demande
                 </a>
             </div>

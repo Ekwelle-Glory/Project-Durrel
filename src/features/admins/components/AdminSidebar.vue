@@ -1,12 +1,23 @@
+<script setup lang="ts">
+import { sidebarItems } from '../../../constants/sidebar-items'
+</script>
+
 <template>
   <aside class="admin-sidebar">
     <div class="admin-sidebar__brand">
-      <span class="admin-sidebar__eyebrow">Dashboard</span>
-      <h1 class="admin-sidebar__title">Devrim Caesar</h1>
+      <div class="admin-sidebar__brand-inner">
+        <div class="admin-sidebar__logo">D.C.</div>
+
+        <div class="admin-sidebar__text">
+          <p class="admin-sidebar__title">Admin Panel</p>
+          <p class="admin-sidebar__subtitle">Back Office</p>
+        </div>
+      </div>
     </div>
 
     <nav class="admin-sidebar__nav">
       <RouterLink
+<<<<<<< HEAD
         v-for="item in navItems"
         :key="item.key"
         :to="item.to"
@@ -84,12 +95,102 @@ function isItemActive(item: NavItem) {
 .admin-sidebar__title {
   margin-top: 6px;
   font-size: 20px;
+=======
+        v-for="item in sidebarItems"
+        :key="item.path"
+        :to="item.path"
+        :title="item.title"
+        class="admin-sidebar__link"
+        :class="{ 'admin-sidebar__link--active': $route.path === item.path }"
+      >
+        <component :is="item.icon" class="admin-sidebar__icon" />
+
+        <span class="admin-sidebar__label">
+          {{ item.title }}
+        </span>
+      </RouterLink>
+    </nav>
+  </aside>
+</template>
+
+<style scoped>
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 80px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #047857;
+  color: #ffffff;
+  border-right: 1px solid #065f46;
+  transition: width 0.3s ease;
+}
+
+.admin-sidebar:hover {
+  width: 256px;
+}
+
+.admin-sidebar__brand {
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid #065f46;
+  padding: 0 16px;
+}
+
+.admin-sidebar__brand-inner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+}
+
+.admin-sidebar__logo {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #047857;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.admin-sidebar__text {
+  display: none;
+  min-width: 0;
+}
+
+.admin-sidebar:hover .admin-sidebar__text {
+  display: block;
+}
+
+.admin-sidebar__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-sidebar__subtitle {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #d1fae5;
+  white-space: nowrap;
+>>>>>>> 27bdd21 (Devrim_Caesar_Project)
 }
 
 .admin-sidebar__nav {
   display: flex;
   flex-direction: column;
   gap: 8px;
+<<<<<<< HEAD
 }
 
 .admin-sidebar__link {
@@ -122,3 +223,46 @@ function isItemActive(item: NavItem) {
   }
 }
 </style>
+=======
+  padding: 12px;
+}
+
+.admin-sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 14px;
+  color: #ffffff;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.admin-sidebar__link:hover {
+  background: #059669;
+}
+
+.admin-sidebar__link--active {
+  background: #ffffff;
+  color: #047857;
+}
+
+.admin-sidebar__icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.admin-sidebar__label {
+  display: none;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.admin-sidebar:hover .admin-sidebar__label {
+  display: inline;
+}
+</style>
+>>>>>>> 27bdd21 (Devrim_Caesar_Project)

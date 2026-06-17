@@ -1,10 +1,4 @@
 <template>
-    <!--
-    Footer.vue — version Vue.js
-    Palette : obsidian #070707 / or #C9A96E / blanc chaud #F2EDE4
-    Fonts : Cormorant Garamond (logo/titres) + Outfit (body)
-    Entrée : fade au scroll via IntersectionObserver
-  -->
     <footer class="footer" ref="footerRef" :class="{ 'footer--visible': isVisible }">
 
         <!-- Grain texture (cohérence avec le reste du site) -->
@@ -81,11 +75,6 @@
                 <p class="footer__copy">
                     © {{ currentYear }} DEVRIM CAESAR . Tous droits réservés.
                 </p>
-                <!-- <div class="footer__legal">
-                    <a href="/confidentialite" class="footer__legal-link">Politique de confidentialité</a>
-                    <span class="footer__legal-dot" aria-hidden="true">·</span>
-                    <a href="/conditions" class="footer__legal-link">Conditions d'utilisation</a>
-                </div> -->
             </div>
 
         </div>
@@ -139,51 +128,150 @@ onMounted(() => {
 onUnmounted(() => observer?.disconnect())
 </script>
 
-
-<!--
-  Composants SVG inline — définis hors template pour rester lisibles.
-  Chaque icône est un composant fonctionnel minimaliste.
--->
 <script lang="ts">
-// Icônes SVG inline (pas de dépendance externe)
+import { h } from 'vue'
+
 const IconPin = {
-    template: `<svg width="13" height="15" viewBox="0 0 13 15" fill="none" aria-hidden="true">
-    <path d="M6.5 0C3.46 0 1 2.46 1 5.5c0 4.125 5.5 9.5 5.5 9.5S12 9.625 12 5.5C12 2.46 9.54 0 6.5 0z"
-          stroke="currentColor" stroke-width="1.2" fill="none"/>
-    <circle cx="6.5" cy="5.5" r="1.8" stroke="currentColor" stroke-width="1.2" fill="none"/>
-  </svg>`
+  render() {
+    return h('svg', {
+      width: '13',
+      height: '15',
+      viewBox: '0 0 13 15',
+      fill: 'none',
+      'aria-hidden': 'true',
+    }, [
+      h('path', {
+        d: 'M6.5 0C3.46 0 1 2.46 1 5.5c0 4.125 5.5 9.5 5.5 9.5S12 9.625 12 5.5C12 2.46 9.54 0 6.5 0z',
+        stroke: 'currentColor',
+        'stroke-width': '1.2',
+        fill: 'none',
+      }),
+      h('circle', {
+        cx: '6.5',
+        cy: '5.5',
+        r: '1.8',
+        stroke: 'currentColor',
+        'stroke-width': '1.2',
+        fill: 'none',
+      }),
+    ])
+  }
 }
 const IconPhone = {
-    template: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-    <path d="M13 10.33l-2.5-1.08a1 1 0 00-1.17.29l-1.1 1.34A10.06 10.06 0 013.11 5.77l1.34-1.1A1 1 0 004.74 3.5L3.67 1C3.46.5 2.91.23 2.4.38L.9.8A1 1 0 000 1.78C0 8.56 5.44 14 12.22 14a1 1 0 00.98-.9l.42-1.5A1 1 0 0013 10.33z"
-          fill="currentColor" opacity=".85"/>
-  </svg>`
+  render() {
+    return h('svg', {
+      width: '14',
+      height: '14',
+      viewBox: '0 0 14 14',
+      fill: 'none',
+      'aria-hidden': 'true',
+    }, [
+      h('path', {
+        d: 'M13 10.33l-2.5-1.08a1 1 0 00-1.17.29l-1.1 1.34A10.06 10.06 0 013.11 5.77l1.34-1.1A1 1 0 004.74 3.5L3.67 1C3.46.5 2.91.23 2.4.38L.9.8A1 1 0 000 1.78C0 8.56 5.44 14 12.22 14a1 1 0 00.98-.9l.42-1.5A1 1 0 0013 10.33z',
+        fill: 'currentColor',
+        opacity: '.85',
+      }),
+    ])
+  }
 }
 const IconMail = {
-    template: `<svg width="14" height="11" viewBox="0 0 14 11" fill="none" aria-hidden="true">
-    <rect x="1" y="1" width="12" height="9" rx="1" stroke="currentColor" stroke-width="1.2"/>
-    <polyline points="1,1 7,6.5 13,1" stroke="currentColor" stroke-width="1.2" fill="none"/>
-  </svg>`
+  render() {
+    return h('svg', {
+      width: '14',
+      height: '11',
+      viewBox: '0 0 14 11',
+      fill: 'none',
+      'aria-hidden': 'true',
+    }, [
+      h('rect', {
+        x: '1',
+        y: '1',
+        width: '12',
+        height: '9',
+        rx: '1',
+        stroke: 'currentColor',
+        'stroke-width': '1.2',
+      }),
+      h('polyline', {
+        points: '1,1 7,6.5 13,1',
+        stroke: 'currentColor',
+        'stroke-width': '1.2',
+        fill: 'none',
+      }),
+    ])
+  }
 }
 const IconFacebook = {
-    template: `<svg width="10" height="16" viewBox="0 0 10 16" fill="none" aria-hidden="true">
-    <path d="M6.5 16V8.75H9l.375-3H6.5V3.75C6.5 2.88 6.75 2.25 8 2.25H9.5V0a21 21 0 00-2.18-.12C5.02-.12 3.5 1.27 3.5 4v1.75H1v3h2.5V16h3z"
-          fill="currentColor"/>
-  </svg>`
+  render() {
+    return h('svg', {
+      width: '10',
+      height: '16',
+      viewBox: '0 0 10 16',
+      fill: 'none',
+      'aria-hidden': 'true',
+    }, [
+      h('path', {
+        d: 'M6.5 16V8.75H9l.375-3H6.5V3.75C6.5 2.88 6.75 2.25 8 2.25H9.5V0a21 21 0 00-2.18-.12C5.02-.12 3.5 1.27 3.5 4v1.75H1v3h2.5V16h3z',
+        fill: 'currentColor',
+      }),
+    ])
+  }
 }
 const IconInstagram = {
-    template: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-    <rect x="1" y="1" width="14" height="14" rx="4" stroke="currentColor" stroke-width="1.3"/>
-    <circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.3"/>
-    <circle cx="12" cy="4" r="1" fill="currentColor"/>
-  </svg>`
+  render() {
+    return h('svg', {
+      width: '16',
+      height: '16',
+      viewBox: '0 0 16 16',
+      fill: 'none',
+      'aria-hidden': 'true',
+    }, [
+      h('rect', {
+        x: '1',
+        y: '1',
+        width: '14',
+        height: '14',
+        rx: '4',
+        stroke: 'currentColor',
+        'stroke-width': '1.3',
+      }),
+      h('circle', {
+        cx: '8',
+        cy: '8',
+        r: '3',
+        stroke: 'currentColor',
+        'stroke-width': '1.3',
+      }),
+      h('circle', {
+        cx: '12',
+        cy: '4',
+        r: '1',
+        fill: 'currentColor',
+      }),
+    ])
+  }
 }
 const IconWhatsapp = {
-    template: `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-    <path d="M8 1a7 7 0 016.08 10.46L15 15l-3.54-.92A7 7 0 118 1z" stroke="currentColor" stroke-width="1.3" fill="none"/>
-    <path d="M5.5 6.5c.3.9 1 1.8 2 2.5s1.6 1 2.5 1c.3-.6.5-1 .4-1.2-.1-.2-.4-.3-.7-.4l-.8-.3c-.2-.1-.4 0-.6.2l-.3.4c-.1.1-.2.1-.3 0-.4-.3-.8-.8-1-1.2 0-.1 0-.2.1-.3l.3-.4c.2-.2.2-.4.1-.6l-.3-.8c-.1-.3-.2-.6-.4-.7-.2-.1-.6.1-1.2.4-.1.6-.1 1.1.2 1.4z"
-          fill="currentColor"/>
-  </svg>`
+  render() {
+    return h('svg', {
+      width: '16',
+      height: '16',
+      viewBox: '0 0 16 16',
+      fill: 'none',
+      'aria-hidden': 'true',
+    }, [
+      h('path', {
+        d: 'M8 1a7 7 0 016.08 10.46L15 15l-3.54-.92A7 7 0 118 1z',
+        stroke: 'currentColor',
+        'stroke-width': '1.3',
+        fill: 'none',
+      }),
+      h('path', {
+        d: 'M5.5 6.5c.3.9 1 1.8 2 2.5s1.6 1 2.5 1c.3-.6.5-1 .4-1.2-.1-.2-.4-.3-.7-.4l-.8-.3c-.2-.1-.4 0-.6.2l-.3.4c-.1.1-.2.1-.3 0-.4-.3-.8-.8-1-1.2 0-.1 0-.2.1-.3l.3-.4c.2-.2.2-.4.1-.6l-.3-.8c-.1-.3-.2-.6-.4-.7-.2-.1-.6.1-1.2.4-.1.6-.1 1.1.2 1.4z',
+        fill: 'currentColor',
+      }),
+    ])
+  }
 }
 </script>
 

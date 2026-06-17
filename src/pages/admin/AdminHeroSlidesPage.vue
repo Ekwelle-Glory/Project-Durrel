@@ -1,7 +1,10 @@
 <template>
+<<<<<<< HEAD
   <div class="admin-layout">
     <AdminSidebar active-key="hero-slides" />
 
+=======
+>>>>>>> 27bdd21 (Devrim_Caesar_Project)
     <main class="admin-main">
       <header class="admin-main__header">
         <div>
@@ -17,18 +20,6 @@
           Nouveau slide
         </button>
       </header>
-
-      <section class="admin-help-card">
-        <p class="admin-help-card__title">Aide image</p>
-        <p class="admin-help-card__text">
-          Colle un lien direct d'image dans le champ <strong>Image</strong>.
-          Pour Google Drive, colle le lien partagé classique : la page essaiera
-          automatiquement de le transformer au bon format.
-        </p>
-        <code class="admin-help-card__code">
-          https://drive.google.com/file/d/FILE_ID/view?usp=sharing
-        </code>
-      </section>
 
       <div v-if="errorMessage" class="alert alert--error">{{ errorMessage }}</div>
       <div v-if="successMessage" class="alert alert--success">{{ successMessage }}</div>
@@ -64,13 +55,6 @@
                 type="file"
                 accept="image/*"
                 @change="handleImageSelected"
-              />
-              <input
-                v-model="form.imagePath"
-                class="form-input"
-                type="text"
-                placeholder="URL générée automatiquement après upload"
-                readonly
               />
               <p class="form-help">Choisis une image depuis ton appareil.</p>
             </div>
@@ -186,6 +170,7 @@
                 <th>Actions</th>
               </tr>
             </thead>
+
             <tbody>
               <tr v-for="slide in orderedSlides" :key="slide.id">
                 <td>{{ slide.sortOrder }}</td>
@@ -228,14 +213,17 @@
         </div>
       </section>
     </main>
-  </div>
+
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { mdiPlus, mdiPencil, mdiDelete, mdiImageOutline, mdiContentSave } from '@mdi/js'
 import BaseIcon from '../../components/BaseIcon.vue'
+<<<<<<< HEAD
 import AdminSidebar from '../../features/admins/components/AdminSidebar.vue'
+=======
+>>>>>>> 27bdd21 (Devrim_Caesar_Project)
 
 import {
   createHeroSlide,
@@ -250,9 +238,13 @@ import type {
   UpdateHeroSlidePayload,
 } from '../../features/admins/hero-slides/types'
 
+<<<<<<< HEAD
 // ---------------------------------------------------------------------------
 // Types
 // ---------------------------------------------------------------------------
+=======
+
+>>>>>>> 27bdd21 (Devrim_Caesar_Project)
 interface HeroSlideFormState {
   title: string
   subtitle: string
@@ -263,9 +255,6 @@ interface HeroSlideFormState {
   sortOrder: number
 }
 
-// ---------------------------------------------------------------------------
-// State
-// ---------------------------------------------------------------------------
 const slides            = ref<HeroSlide[]>([])
 const isLoading         = ref(false)
 const isSubmitting      = ref(false)
@@ -338,22 +327,25 @@ function normalizeDriveImageUrl(url: string): string {
 }
 
 function handleImageSelected(event: Event) {
-  const file = (event.target as HTMLInputElement).files?.[0] || null
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0] || null
+
   selectedImageFile.value = file
   previewImageError.value = false
-  if (file) form.value.imagePath = URL.createObjectURL(file)
+
+  if (file) {
+    const localPreviewUrl = URL.createObjectURL(file)
+    form.value.imagePath = localPreviewUrl
+  }
 }
 
-// ---------------------------------------------------------------------------
-// API
-// ---------------------------------------------------------------------------
 async function loadSlides() {
   try {
     isLoading.value = true
     clearMessages()
     slides.value = await getAdminHeroSlides()
-  } catch (e) {
-    console.error(e)
+  } catch (error) {
+    console.error(error)
     errorMessage.value = 'Impossible de charger les hero slides.'
   } finally {
     isLoading.value = false
@@ -362,18 +354,20 @@ async function loadSlides() {
 
 function startEdit(slide: HeroSlide) {
   clearMessages()
-  isEditing.value         = true
-  editingId.value         = slide.id
+  isEditing.value = true
+  editingId.value = slide.id
   previewImageError.value = false
+
   form.value = {
-    title:     slide.title,
-    subtitle:  slide.subtitle  ?? '',
+    title: slide.title,
+    subtitle: slide.subtitle ?? '',
     imagePath: slide.imagePath,
-    ctaLabel:  slide.ctaLabel  ?? '',
-    ctaLink:   slide.ctaLink   ?? '',
-    isActive:  slide.isActive,
+    ctaLabel: slide.ctaLabel ?? '',
+    ctaLink: slide.ctaLink ?? '',
+    isActive: slide.isActive,
     sortOrder: slide.sortOrder,
   }
+
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
@@ -382,295 +376,222 @@ async function handleSubmit() {
     isSubmitting.value = true
     clearMessages()
 
+    let finalImagePath = form.value.imagePath.trim()
+
     if (!form.value.title.trim()) {
       errorMessage.value = 'Le titre est obligatoire.'
       return
     }
 
-    let finalImagePath = form.value.imagePath.trim()
-
     if (selectedImageFile.value) {
       isUploadingImage.value = true
-      const res              = await uploadHeroSlideImage(selectedImageFile.value)
-      finalImagePath         = form.value.imagePath = res.publicUrl
+
+      const uploadResult = await uploadHeroSlideImage(selectedImageFile.value)
+      finalImagePath = uploadResult.publicUrl
+      form.value.imagePath = uploadResult.publicUrl
     }
 
     const normalizedImagePath = normalizeDriveImageUrl(finalImagePath)
+
     if (!normalizedImagePath) {
-      errorMessage.value = "L'image est obligatoire."
+      errorMessage.value = 'L’image est obligatoire.'
       return
     }
 
-    const base = {
-      title:     form.value.title.trim(),
-      subtitle:  form.value.subtitle.trim()  || null,
-      imagePath: normalizedImagePath,
-      ctaLabel:  form.value.ctaLabel.trim()  || null,
-      ctaLink:   form.value.ctaLink.trim()   || null,
-      isActive:  form.value.isActive,
-      sortOrder: Number(form.value.sortOrder) || 0,
-    }
-
     if (isEditing.value && editingId.value !== null) {
-      const updated = await updateHeroSlide(editingId.value, base as UpdateHeroSlidePayload)
-      slides.value  = slides.value.map((s) => (s.id === updated.id ? updated : s))
+      const payload: UpdateHeroSlidePayload = {
+        title: form.value.title.trim(),
+        subtitle: form.value.subtitle.trim() || null,
+        imagePath: normalizedImagePath,
+        ctaLabel: form.value.ctaLabel.trim() || null,
+        ctaLink: form.value.ctaLink.trim() || null,
+        isActive: form.value.isActive,
+        sortOrder: Number(form.value.sortOrder) || 0,
+      }
+
+      const updated = await updateHeroSlide(editingId.value, payload)
+      slides.value = slides.value.map((slide) =>
+        slide.id === updated.id ? updated : slide,
+      )
       successMessage.value = 'Slide mis à jour avec succès.'
     } else {
-      const created = await createHeroSlide(base as CreateHeroSlidePayload)
+      const payload: CreateHeroSlidePayload = {
+        title: form.value.title.trim(),
+        subtitle: form.value.subtitle.trim() || null,
+        imagePath: normalizedImagePath,
+        ctaLabel: form.value.ctaLabel.trim() || null,
+        ctaLink: form.value.ctaLink.trim() || null,
+        isActive: form.value.isActive,
+        sortOrder: Number(form.value.sortOrder) || 0,
+      }
+
+      const created = await createHeroSlide(payload)
       slides.value.push(created)
       successMessage.value = 'Slide créé avec succès.'
     }
 
     resetForm()
     await loadSlides()
-  } catch (e) {
-    console.error(e)
-    errorMessage.value = "Une erreur est survenue lors de l'enregistrement."
+  } catch (error) {
+    console.error(error)
+    errorMessage.value = 'Une erreur est survenue lors de l’enregistrement.'
   } finally {
-    isSubmitting.value     = false
+    isSubmitting.value = false
     isUploadingImage.value = false
   }
 }
 
 async function handleDelete(id: number) {
-  if (!window.confirm('Voulez-vous vraiment supprimer ce slide ?')) return
+  const confirmed = window.confirm('Voulez-vous vraiment supprimer ce slide ?')
+  if (!confirmed) return
+
   try {
     clearMessages()
     await deleteHeroSlide(id)
-    slides.value = slides.value.filter((s) => s.id !== id)
+    slides.value = slides.value.filter((slide) => slide.id !== id)
     successMessage.value = 'Slide supprimé avec succès.'
-    if (editingId.value === id) resetForm()
-  } catch (e) {
-    console.error(e)
+
+    if (editingId.value === id) {
+      resetForm()
+    }
+  } catch (error) {
+    console.error(error)
     errorMessage.value = 'Impossible de supprimer ce slide.'
   }
 }
 
-// ---------------------------------------------------------------------------
-// Lifecycle
-// ---------------------------------------------------------------------------
-onMounted(loadSlides)
+onMounted(() => {
+  loadSlides()
+})
 </script>
 
 <style scoped>
-/* ═══════════════════════════════════════════════════════════════════════════
-   Layout principal
-═══════════════════════════════════════════════════════════════════════════ */
-.admin-layout {
-  display: flex;
-  min-height: 100vh;
-  background: #f5f6f8;
-}
 
 .admin-main {
-  flex: 1;
-  min-width: 0;
-  padding: 36px 32px;
-  overflow-y: auto;
+  padding: 20px 24px;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Header de page
-═══════════════════════════════════════════════════════════════════════════ */
 .admin-main__header {
   display: flex;
-  align-items: flex-start;
   justify-content: space-between;
-  gap: 24px;
-  margin-bottom: 24px;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 16px;
 }
 
 .admin-main__eyebrow {
-  display: block;
-  margin-bottom: 5px;
+  display: inline-block;
+  margin-bottom: 8px;
+  font-family: 'Outfit', sans-serif;
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
-  color: #c8a96e;
+  color: #b88e4a;
 }
 
 .admin-main__title {
-  margin: 0 0 6px;
-  font-size: 26px;
-  font-weight: 700;
-  color: #111827;
+  margin: 0 0 10px;
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  line-height: 1.05;
+  color: #111111;
 }
 
 .admin-main__subtitle {
   margin: 0;
-  font-size: 14px;
-  color: #6b7280;
+  max-width: 700px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+  color: rgba(17, 17, 17, 0.68);
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Carte d'aide
-═══════════════════════════════════════════════════════════════════════════ */
 .admin-help-card {
-  margin-bottom: 24px;
-  padding: 16px 18px;
-  border-radius: 14px;
-  background: #fffbf2;
-  border: 1px solid #f0dfa8;
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(17, 17, 17, 0.06);
 }
 
 .admin-help-card__title {
-  margin: 0 0 4px;
-  font-size: 13px;
-  font-weight: 700;
-  color: #92691e;
+  margin: 0 0 8px;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  color: #111111;
 }
 
 .admin-help-card__text {
-  margin: 0 0 8px;
-  font-size: 13px;
-  color: #78580e;
-  line-height: 1.6;
+  margin: 0 0 10px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  line-height: 1.7;
+  color: rgba(17, 17, 17, 0.68);
 }
 
 .admin-help-card__code {
-  display: block;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: #fef3c7;
-  color: #92400e;
-  font-size: 12px;
+  display: inline-block;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f7f3ed;
+  font-size: 13px;
   word-break: break-all;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Alertes
-═══════════════════════════════════════════════════════════════════════════ */
 .alert {
-  margin-bottom: 20px;
-  padding: 13px 16px;
-  border-radius: 12px;
+  margin-bottom: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-family: 'Outfit', sans-serif;
   font-size: 14px;
-  font-weight: 500;
 }
 
 .alert--error {
-  background: #fef2f2;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
+  background: #fdecec;
+  color: #9d2b2b;
 }
 
 .alert--success {
-  background: #f0fdf4;
-  color: #15803d;
-  border: 1px solid #bbf7d0;
+  background: #ecf8ef;
+  color: #206b36;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Grille formulaire + aperçu
-═══════════════════════════════════════════════════════════════════════════ */
 .admin-main__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
-  gap: 20px;
-  margin-bottom: 20px;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   Cartes admin
-═══════════════════════════════════════════════════════════════════════════ */
-.admin-card {
-  background: #ffffff;
-  border: 1px solid #eaecf0;
-  border-radius: 18px;
-  padding: 24px;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
-}
-
-.admin-card--full {
-  grid-column: 1 / -1;
-  margin-bottom: 0;
-}
-
-.admin-card__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  grid-template-columns: 1fr 1fr;
   gap: 16px;
   margin-bottom: 20px;
 }
 
+.admin-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: 0 10px 30px rgba(17, 17, 17, 0.04);
+}
+
+.admin-card--full {
+  padding: 12px;
+}
+
+.admin-card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
 .admin-card__title {
   margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  color: #111827;
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  color: #111111;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Boutons
-═══════════════════════════════════════════════════════════════════════════ */
-.primary-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  border: none;
-  border-radius: 999px;
-  background: #111827;
-  color: #ffffff;
-  padding: 11px 20px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.18s ease, opacity 0.18s ease;
-  white-space: nowrap;
-}
-
-.primary-btn:hover {
-  background: #1f2937;
-}
-
-.primary-btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-icon {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-}
-
-.ghost-btn {
-  border: 1px solid #e5e7eb;
-  border-radius: 999px;
-  background: transparent;
-  color: #6b7280;
-  padding: 7px 14px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: border-color 0.18s, color 0.18s;
-}
-
-.ghost-btn:hover {
-  border-color: #9ca3af;
-  color: #374151;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   Formulaire
-═══════════════════════════════════════════════════════════════════════════ */
 .hero-form {
   display: flex;
   flex-direction: column;
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  margin-bottom: 16px;
-}
-
-.form-group--checkbox {
-  justify-content: flex-end;
-  padding-bottom: 2px;
+  gap: 12px;
 }
 
 .form-row {
@@ -679,92 +600,138 @@ onMounted(loadSlides)
   gap: 14px;
 }
 
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-group--checkbox {
+  justify-content: flex-end;
+}
+
 .form-label {
-  font-size: 13px;
-  font-weight: 600;
-  color: #374151;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #111111;
 }
 
 .form-input,
 .form-textarea {
   width: 100%;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  padding: 10px 13px;
-  background: #ffffff;
-  color: #111827;
+  border: 1px solid rgba(17, 17, 17, 0.1);
+  border-radius: 14px;
+  padding: 10px 12px;
+  font-family: 'Outfit', sans-serif;
   font-size: 14px;
-  outline: none;
   box-sizing: border-box;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease;
-  font-family: inherit;
-}
-
-.form-input:focus,
-.form-textarea:focus {
-  border-color: #c8a96e;
-  box-shadow: 0 0 0 3px rgba(200, 169, 110, 0.15);
-}
-
-.form-input[readonly] {
-  background: #f9fafb;
-  color: #9ca3af;
-  cursor: default;
-}
-
-.form-input[type='file'] {
-  padding: 8px 13px;
-  cursor: pointer;
+  background: #fff;
 }
 
 .form-textarea {
   resize: vertical;
+  min-height: 100px;
 }
 
 .form-help {
   margin: 0;
+  font-family: 'Outfit', sans-serif;
   font-size: 12px;
-  color: #9ca3af;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 4px;
+  color: rgba(17, 17, 17, 0.55);
 }
 
 .checkbox {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  cursor: pointer;
+  gap: 10px;
+  min-height: 48px;
+  font-family: 'Outfit', sans-serif;
   font-size: 14px;
-  color: #374151;
-  font-weight: 500;
+  color: #111111;
 }
 
-.checkbox input[type='checkbox'] {
-  width: 16px;
-  height: 16px;
-  accent-color: #c8a96e;
+.form-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 6px;
+}
+
+.primary-btn,
+.ghost-btn,
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
   cursor: pointer;
-  flex-shrink: 0;
+  text-align: center;
+  transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Aperçu
-═══════════════════════════════════════════════════════════════════════════ */
-.hero-preview {
+.primary-btn:hover,
+.ghost-btn:hover,
+.icon-btn:hover {
+  transform: translateY(-1px);
+}
+
+.primary-btn {
+  padding: 12px 18px;
   border-radius: 14px;
+  background: #111111;
+  color: #ffffff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  text-align: center;
+}
+
+.primary-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ghost-btn {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f3eee7;
+  color: #111111;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+}
+
+.icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  justify-content: center;
+  background: #f5f1ea;
+  color: #111111;
+}
+
+.icon-btn--danger {
+  background: #fdecec;
+  color: #9d2b2b;
+}
+
+.btn-icon,
+.icon-btn__icon,
+.hero-preview__placeholder-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.hero-preview {
+  border-radius: 24px;
   overflow: hidden;
-  border: 1px solid #eaecf0;
-  background: #f9fafb;
+  background: #0f0f12;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
 }
 
 .hero-preview__image-wrap {
-  height: 200px;
-  background: #f3f4f6;
-  overflow: hidden;
+  height: 220px;
+  background: #1c1c22;
 }
 
 .hero-preview__image {
@@ -775,69 +742,54 @@ onMounted(loadSlides)
 }
 
 .hero-preview__placeholder {
+  width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
+  gap: 12px;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  color: #9ca3af;
-  font-size: 12px;
-  text-align: center;
-  padding: 0 16px;
-}
-
-.hero-preview__placeholder-icon {
-  width: 32px;
-  height: 32px;
-  opacity: 0.4;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
 }
 
 .hero-preview__content {
-  padding: 16px 18px 18px;
+  padding: 24px;
 }
 
 .hero-preview__eyebrow {
-  margin: 0 0 8px;
-  font-size: 20px;
-  font-weight: 800;
-  color: #c8a96e;
-  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #c9a96e;
 }
 
 .hero-preview__title {
-  margin: 0 0 6px;
-  font-size: 17px;
-  font-weight: 700;
-  color: #111827;
-  line-height: 1.3;
+  margin: 0 0 14px;
+  font-family: 'Playfair Display', serif;
+  font-size: 40px;
+  line-height: 1;
+  color: #ffffff;
 }
 
 .hero-preview__subtitle {
-  margin: 0 0 14px;
-  font-size: 13px;
-  color: #6b7280;
-  line-height: 1.55;
+  margin: 0 0 20px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  line-height: 1.8;
+  color: rgba(255, 255, 255, 0.72);
 }
 
 .hero-preview__cta {
-  border: none;
+  padding: 12px 16px;
+  border: 1px solid rgba(201, 169, 110, 0.45);
+  background: transparent;
+  color: #f4efe7;
   border-radius: 999px;
-  background: #111827;
-  color: #ffffff;
-  padding: 9px 16px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: default;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   Table des slides
-═══════════════════════════════════════════════════════════════════════════ */
-.table-state {
-  padding: 40px 0;
-  text-align: center;
-  color: #9ca3af;
+  font-family: 'Outfit', sans-serif;
   font-size: 14px;
 }
 
@@ -850,119 +802,79 @@ onMounted(loadSlides)
   border-collapse: collapse;
 }
 
-.slides-table thead th {
-  padding: 11px 14px;
-  background: #f9fafb;
-  color: #6b7280;
-  font-size: 12px;
-  font-weight: 700;
+.slides-table th,
+.slides-table td {
+  padding: 14px 12px;
   text-align: left;
-  white-space: nowrap;
-}
-
-.slides-table thead th:first-child { border-radius: 8px 0 0 8px; }
-.slides-table thead th:last-child  { border-radius: 0 8px 8px 0; }
-
-.slides-table tbody td {
-  padding: 14px;
-  border-top: 1px solid #f3f4f6;
-  color: #374151;
+  border-bottom: 1px solid rgba(17, 17, 17, 0.06);
+  font-family: 'Outfit', sans-serif;
   font-size: 14px;
   vertical-align: middle;
 }
 
+.slides-table th {
+  color: rgba(17, 17, 17, 0.56);
+  font-weight: 600;
+}
+
 .slides-table__thumb {
-  width: 80px;
-  height: 50px;
-  border-radius: 10px;
+  width: 84px;
+  height: 54px;
   object-fit: cover;
+  border-radius: 10px;
   display: block;
-  background: #f3f4f6;
 }
 
 .slides-table__title-cell {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-}
-
-.slides-table__title-cell strong {
-  color: #111827;
-  font-weight: 600;
+  gap: 4px;
 }
 
 .slides-table__title-cell span {
-  font-size: 12px;
-  color: #9ca3af;
+  color: rgba(17, 17, 17, 0.6);
+  font-size: 13px;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Badges de statut
-═══════════════════════════════════════════════════════════════════════════ */
+.table-actions {
+  display: flex;
+  gap: 8px;
+}
+
 .status-badge {
   display: inline-flex;
   align-items: center;
+  padding: 8px 10px;
   border-radius: 999px;
-  padding: 4px 10px;
   font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
+  font-weight: 600;
 }
 
 .status-badge--active {
-  background: #f0fdf4;
-  color: #15803d;
+  background: #ecf8ef;
+  color: #206b36;
 }
 
 .status-badge--inactive {
-  background: #f3f4f6;
-  color: #6b7280;
+  background: #f3f3f3;
+  color: #666666;
 }
 
-/* ═══════════════════════════════════════════════════════════════════════════
-   Actions de ligne
-═══════════════════════════════════════════════════════════════════════════ */
-.table-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.table-state {
+  padding: 22px 0;
+  font-family: 'Outfit', sans-serif;
+  color: rgba(17, 17, 17, 0.6);
 }
 
-.icon-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid #e5e7eb;
-  border-radius: 9px;
-  background: #ffffff;
-  color: #6b7280;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-}
-
-.icon-btn:hover {
-  background: #f9fafb;
-  border-color: #d1d5db;
-  color: #374151;
-}
-
-.icon-btn--danger:hover {
-  background: #fef2f2;
-  border-color: #fecaca;
-  color: #dc2626;
-}
-
-.icon-btn__icon {
-  width: 16px;
-  height: 16px;
-}
-
-/* ═══════════════════════════════════════════════════════════════════════════
-   Responsive
-═══════════════════════════════════════════════════════════════════════════ */
 @media (max-width: 1100px) {
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    gap: 18px;
+  }
+
   .admin-main__grid {
     grid-template-columns: 1fr;
   }
@@ -970,7 +882,7 @@ onMounted(loadSlides)
 
 @media (max-width: 768px) {
   .admin-main {
-    padding: 24px 16px;
+    padding: 20px;
   }
 
   .admin-main__header {
@@ -980,6 +892,10 @@ onMounted(loadSlides)
 
   .form-row {
     grid-template-columns: 1fr;
+  }
+
+  .hero-preview__title {
+    font-size: 30px;
   }
 }
 </style>

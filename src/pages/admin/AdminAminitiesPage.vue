@@ -37,18 +37,71 @@
 
                 <div class="form-group">
                     <label for="name">Nom</label>
-                    <input id="name" v-model="form.name" type="text" placeholder="Piscine, Parking, Sécurité..."
+                    <input id="name" v-model="form.name" @input="updateAmenityName" type="text" placeholder="Piscine, Parking, Sécurité..."
                         required />
                 </div>
 
                 <div class="form-group">
                     <label for="slug">Slug</label>
-                    <input id="slug" v-model="form.slug" type="text" placeholder="piscine, parking..." required />
+                    <input id="slug" v-model="form.slug" type="text" placeholder="Slug (auto-généré)" disabled />
+                </div>
+
+                <div class="form-group">
+                    <label>Catégorie</label>
+                    <div class="category-grid">
+                        <button type="button" class="category-btn" :class="{ active: form.category === 'WELLNESS' }"
+                            @click="form.category = 'WELLNESS'">
+                            <BaseIcon :path="mdiCircle" class="category-icon" />
+                            <span>Bien-être</span>
+                        </button>
+                        <button type="button" class="category-btn" :class="{ active: form.category === 'LEISURE' }"
+                            @click="form.category = 'LEISURE'">
+                            <BaseIcon :path="mdiGamepad" class="category-icon" />
+                            <span>Loisir</span>
+                        </button>
+                        <button type="button" class="category-btn" :class="{ active: form.category === 'POOL' }"
+                            @click="form.category = 'POOL'">
+                            <BaseIcon :path="mdiCircle" class="category-icon" />
+                            <span>Piscine</span>
+                        </button>
+                        <button type="button" class="category-btn" :class="{ active: form.category === 'SPORT' }"
+                            @click="form.category = 'SPORT'">
+                            <BaseIcon :path="mdiDumbbell" class="category-icon" />
+                            <span>Sport</span>
+                        </button>
+                        <button type="button" class="category-btn" :class="{ active: form.category === 'FAMILY' }"
+                            @click="form.category = 'FAMILY'">
+                            <BaseIcon :path="mdiFamilyTree" class="category-icon" />
+                            <span>Famille</span>
+                        </button>
+                        <button type="button" class="category-btn" :class="{ active: form.category === 'DINING' }"
+                            @click="form.category = 'DINING'">
+                            <BaseIcon :path="mdiChefHat" class="category-icon" />
+                            <span>Restauration</span>
+                        </button>
+                        <button type="button" class="category-btn" :class="{ active: form.category === 'BUSINESS' }"
+                            @click="form.category = 'BUSINESS'">
+                            <BaseIcon :path="mdiBriefcase" class="category-icon" />
+                            <span>Business</span>
+                        </button>
+                        <button type="button" class="category-btn" :class="{ active: form.category === 'SECURITY' }"
+                            @click="form.category = 'SECURITY'">
+                            <BaseIcon :path="mdiShield" class="category-icon" />
+                            <span>Sécurité</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="form-group">
                     <label for="icon">Icône</label>
                     <input id="icon" v-model="form.icon" type="text" placeholder="pool, car, shield..." />
+                </div>
+
+                <div class="form-group">
+                    <label for="imageFile">Photo</label>
+                    <input id="imageFile" class="form-input" type="file" accept="image/*"
+                        @change="handleImageSelected" />
+                    <p class="form-help">Choisis une image depuis ton appareil.</p>
                 </div>
 
                 <div class="form-group">
@@ -78,7 +131,8 @@
                 <div class="form-footer">
                     <button class="submit-btn" type="submit" :disabled="isSubmitting">
                         <BaseIcon :path="isEditing ? mdiContentSave : mdiPlus" />
-                        <span>{{ isSubmitting ? 'Enregistrement...' : isEditing ? 'Mettre à jour' : 'Créer' }}</span>
+                        <span>{{ isUploadingImage ? 'Upload image...' : isSubmitting ? 'Enregistrement...' : isEditing ?
+                            'Mettre à jour' : 'Créer' }}</span>
                     </button>
                 </div>
             </form>
@@ -137,6 +191,7 @@
                             <th>Ordre</th>
                             <th>Nom</th>
                             <th>Slug</th>
+                            <th>Categorie</th>
                             <th>Statut</th>
                             <th>Mise en avant</th>
                             <th></th>
@@ -155,6 +210,8 @@
                             </td>
 
                             <td>{{ amenity.slug }}</td>
+
+                            <td>{{ amenity.category }}</td>
 
                             <td>
                                 <span class="status" :class="amenity.isActive ? 'status--active' : 'status--inactive'">
@@ -199,16 +256,25 @@ import {
     mdiContentSave,
     mdiClose,
     mdiRefresh,
+    mdiGamepad,
+    mdiDumbbell,
+    mdiFamilyTree,
+    mdiChefHat,
+    mdiBriefcase,
+    mdiShield,
+    mdiCircle,
 } from '@mdi/js'
 import BaseIcon from '../../components/BaseIcon.vue'
-import type { Amenity, CreateAmenityPayload, UpdateAmenityPayload } from '../../features/admins/aminities/amenity.types'
-import { createAmenity, deleteAmenity, getAdminAmenities, updateAmenity } from '../../features/admins/aminities/amenity.api'
+import type { Amenity, AmenityCategory, CreateAmenityPayload, UpdateAmenityPayload } from '../../features/admins/aminities/amenity.types'
+import { createAmenity, deleteAmenity, getAdminAmenities, updateAmenity, uploadAmenityImage } from '../../features/admins/aminities/amenity.api'
 
 interface AmenityFormState {
     name: string
+    category: AmenityCategory
     slug: string
     icon: string
     description: string
+    imagePath: string
     isFeatured: boolean
     isActive: boolean
     sortOrder: number
@@ -221,16 +287,21 @@ const isEditing = ref(false)
 const editingId = ref<number | null>(null)
 const errorMessage = ref<string | null>(null)
 const successMessage = ref<string | null>(null)
+const selectedImageFile = ref<File | null>(null)
+const isUploadingImage = ref(false)
 
 const form = ref<AmenityFormState>({
     name: '',
+    category: 'LEISURE',
     slug: '',
     icon: '',
     description: '',
+    imagePath: '',
     isFeatured: false,
     isActive: true,
     sortOrder: 0,
 })
+
 
 const orderedAmenities = computed(() =>
     [...amenities.value].sort((a, b) => a.sortOrder - b.sortOrder),
@@ -249,20 +320,51 @@ function clearMessages() {
     successMessage.value = null
 }
 
+function generateSlug(name: string): string {
+    return '/' + name
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, '-')
+        .replace(/[^a-z0-9-]/g, '')
+}
+
+function updateAmenityName(event: Event) {
+  const target = event.target as HTMLInputElement
+  const name = target.value
+
+  form.value.name = name
+  form.value.slug = generateSlug(name)
+}
+
 function resetForm() {
     form.value = {
         name: '',
+        category: 'LEISURE',
         slug: '',
         icon: '',
         description: '',
+        imagePath: '',
         isFeatured: false,
         isActive: true,
         sortOrder: 0,
     }
 
+    selectedImageFile.value = null
     isEditing.value = false
     editingId.value = null
     clearMessages()
+}
+
+function handleImageSelected(event: Event) {
+    const target = event.target as HTMLInputElement
+    const file = target.files?.[0] || null
+
+    selectedImageFile.value = file
+
+    if (file) {
+        const localPreviewUrl = URL.createObjectURL(file)
+        form.value.imagePath = localPreviewUrl
+    }
 }
 
 function startEdit(amenity: Amenity) {
@@ -270,12 +372,15 @@ function startEdit(amenity: Amenity) {
 
     isEditing.value = true
     editingId.value = amenity.id
+    selectedImageFile.value = null
 
     form.value = {
         name: amenity.name,
-        slug: amenity.slug,
+        category: amenity.category,
+        slug: amenity.slug || generateSlug(amenity.name),
         icon: amenity.icon ?? '',
         description: amenity.description ?? '',
+        imagePath: amenity.imagePath ?? '',
         isFeatured: amenity.isFeatured,
         isActive: amenity.isActive,
         sortOrder: amenity.sortOrder,
@@ -307,17 +412,27 @@ async function handleSubmit() {
             return
         }
 
-        if (!form.value.slug.trim()) {
-            errorMessage.value = 'Le slug est obligatoire.'
-            return
+        // Générer le slug automatiquement s'il n'y en a pas
+        const slug = form.value.slug.trim() || generateSlug(form.value.name)
+
+        let finalImagePath = form.value.imagePath.trim()
+
+        if (selectedImageFile.value) {
+            isUploadingImage.value = true
+
+            const uploadResult = await uploadAmenityImage(selectedImageFile.value)
+            finalImagePath = uploadResult.publicUrl
+            form.value.imagePath = uploadResult.publicUrl
         }
 
         if (isEditing.value && editingId.value !== null) {
             const payload: UpdateAmenityPayload = {
                 name: form.value.name.trim(),
-                slug: form.value.slug.trim(),
+                slug: slug,
+                category: form.value.category,
                 icon: form.value.icon.trim() || null,
                 description: form.value.description.trim() || null,
+                imagePath: finalImagePath || null,
                 isFeatured: form.value.isFeatured,
                 isActive: form.value.isActive,
                 sortOrder: Number(form.value.sortOrder) || 0,
@@ -333,9 +448,11 @@ async function handleSubmit() {
         } else {
             const payload: CreateAmenityPayload = {
                 name: form.value.name.trim(),
-                slug: form.value.slug.trim(),
+                category: form.value.category,
+                slug: slug,
                 icon: form.value.icon.trim() || null,
                 description: form.value.description.trim() || null,
+                imagePath: finalImagePath || null,
                 isFeatured: form.value.isFeatured,
                 isActive: form.value.isActive,
                 sortOrder: Number(form.value.sortOrder) || 0,
@@ -354,6 +471,7 @@ async function handleSubmit() {
         errorMessage.value = 'Une erreur est survenue lors de l’enregistrement.'
     } finally {
         isSubmitting.value = false
+        isUploadingImage.value = false
     }
 }
 
@@ -475,7 +593,8 @@ label {
 }
 
 input,
-textarea {
+textarea,
+select {
     width: 100%;
     border: 1px solid #e5e7eb;
     border-radius: 14px;
@@ -489,7 +608,8 @@ textarea {
 }
 
 input:focus,
-textarea:focus {
+textarea:focus,
+select:focus {
     border-color: #c8a96e;
     box-shadow: 0 0 0 3px rgba(200, 169, 110, 0.14);
 }
@@ -550,6 +670,53 @@ textarea {
 .submit-btn:disabled {
     cursor: not-allowed;
     opacity: 0.55;
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 10px;
+}
+
+.category-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 12px;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    background: #ffffff;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+}
+
+.category-btn:hover {
+    border-color: #d1d5db;
+    background: #f9fafb;
+}
+
+.category-btn.active {
+    border-color: #c8a96e;
+    background: linear-gradient(135deg, rgba(200, 169, 110, 0.08) 0%, rgba(200, 169, 110, 0.04) 100%);
+    color: #111827;
+    box-shadow: 0 0 0 3px rgba(200, 169, 110, 0.14);
+}
+
+.category-icon {
+    width: 24px;
+    height: 24px;
+    color: currentColor;
+    opacity: 0.7;
+}
+
+.category-btn.active .category-icon {
+    color: #c8a96e;
+    opacity: 1;
 }
 
 .submit-btn svg,
@@ -716,6 +883,30 @@ td {
     text-align: center;
     color: #9ca3af;
     font-size: 14px;
+}
+
+.form-input {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 12px 14px;
+    background: #ffffff;
+    color: #111827;
+    font-size: 14px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+.form-input[readonly] {
+    background: #f9fafb;
+    color: #6b7280;
+}
+
+.form-help {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #9ca3af;
+    font-style: italic;
 }
 
 @media (max-width: 1100px) {

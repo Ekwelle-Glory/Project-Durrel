@@ -153,7 +153,7 @@ onMounted(() => {
 .residences-page__container {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 0 32px;
+  padding: 40px !important;
   box-sizing: border-box;
 }
 

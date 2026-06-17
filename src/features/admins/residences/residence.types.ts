@@ -1,99 +1,63 @@
-export interface Residence {
+import type { Complex } from '../complexes/complex.types'
+import type { Amenity } from '../aminities/amenity.types'
+
+export type ResidenceStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED'
+export type ResidenceType = 'STUDIO' | 'APARTMENT' | 'PENTHOUSE' | 'VILLA' | 'HOUSE' | 'DUPLEX'
+
+export interface ResidenceImage {
   id: number
-  name: string
-  slug: string
-  description?: string | null
-  price?: number | null
-  surface?: number | null
-  bedrooms?: number | null
-  bathrooms?: number | null
-  complexId?: number | null
-  complex?: ComplexLite | null
-  cityId?: number | null
-  city?: City | null
-  isFeatured: boolean
+  residenceId: number
+  imagePath: string
+  isMain: boolean
   isActive: boolean
   sortOrder: number
-  images?: ResidenceImage[]
-  amenities?: ResidenceAmenity[]
-  createdAt: string
-  updatedAt: string
-}
-
-export interface ComplexLite {
-  id: number
-  name: string
-  slug: string
-}
-
-export interface City {
-  id: number
-  name: string
-  countryId: number
-}
-
-export interface Amenity {
-  id: number
-  name: string
-  slug: string
-  icon?: string | null
 }
 
 export interface ResidenceAmenity {
-  id: number
   residenceId: number
   amenityId: number
   amenity: Amenity
 }
 
-export interface ResidenceImage {
-  id?: number
-  residenceId?: number
-  imagePath: string
-  isMain: boolean
+export interface Residence {
+  id: number
+  title: string
+  slug: string
+  type: ResidenceType
+  description: string | null
+  complexId: number
+  complex?: Complex | null
+  price: string | null
+  currency: string
+  status: ResidenceStatus
+  isFeatured: boolean
   isActive: boolean
   sortOrder: number
-  createdAt?: string
-  updatedAt?: string
+  amenities?: ResidenceAmenity[]
+  images?: ResidenceImage[]
 }
 
-export interface CreateResidencePayload {
-  name: string
-  slug: string
-  description?: string | null
-  price?: number | null
-  surface?: number | null
-  bedrooms?: number | null
-  bathrooms?: number | null
-  complexId?: number | null
-  cityId?: number | null
-  isFeatured?: boolean
-  isActive?: boolean
-  sortOrder?: number
-  amenityIds?: number[]
-  images?: CreateResidenceImagePayload[]
-}
-
-export interface UpdateResidencePayload {
-  name?: string
-  slug?: string
-  description?: string | null
-  price?: number | null
-  surface?: number | null
-  bedrooms?: number | null
-  bathrooms?: number | null
-  complexId?: number | null
-  cityId?: number | null
-  isFeatured?: boolean
-  isActive?: boolean
-  sortOrder?: number
-  amenityIds?: number[]
-  images?: CreateResidenceImagePayload[]
-}
-
-export interface CreateResidenceImagePayload {
+export interface ResidenceImagePayload {
   imagePath: string
   isMain?: boolean
   isActive?: boolean
   sortOrder?: number
 }
+
+export interface CreateResidencePayload {
+  title: string
+  slug: string
+  type: ResidenceType
+  description?: string | null
+  complexId: number
+  price?: string | null
+  currency?: string
+  status?: ResidenceStatus
+  isFeatured?: boolean
+  isActive?: boolean
+  sortOrder?: number
+  amenityIds?: number[]
+  images?: ResidenceImagePayload[]
+}
+
+export type UpdateResidencePayload = Partial<CreateResidencePayload>

@@ -40,21 +40,7 @@ export interface ComplexAmenityItem {
   amenity: Amenity
 }
 
-export interface Residence {
-  id: number
-  complexId: number
-  title: string
-  slug: string
-  type: string
-  description: string | null
-  price: string | null
-  coverImage: string | null
-  isFeatured: boolean
-  isActive: boolean
-  sortOrder: number
-  createdAt?: string
-  updatedAt?: string
-}
+
 
 export interface ComplexDetail {
   id: number
@@ -73,4 +59,27 @@ export interface ComplexDetail {
   images: ComplexImage[]
   residences: Residence[]
   amenities: ComplexAmenityItem[]
+}
+
+
+export interface ResidenceImage {
+  id: number
+  residenceId: number
+  imagePath: string
+  isMain: boolean
+  isActive: boolean
+  sortOrder: number
+}
+
+export interface Residence {
+  id: number
+  title: string
+  slug: string
+  type: string
+  description?: string | null
+  price?: string | number | null
+  coverImage?: string | null
+  isActive: boolean
+  sortOrder: number
+  images?: ResidenceImage[]
 }

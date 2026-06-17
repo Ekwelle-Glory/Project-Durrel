@@ -1,3 +1,6 @@
+import type { Amenity } from "../aminities/amenity.types"
+import type { City } from "../cities/city.types"
+
 export interface Complex {
   id: number
   name: string
@@ -14,23 +17,6 @@ export interface Complex {
   residences?: ResidenceLite[]
   createdAt: string
   updatedAt: string
-}
-
-export interface City {
-  id: number
-  name: string
-  countryId: number
-}
-
-export interface Amenity {
-  id: number
-  name: string
-  slug: string
-  icon?: string | null
-  description?: string | null
-  isFeatured: boolean
-  isActive: boolean
-  sortOrder: number
 }
 
 export interface ComplexAmenity {
